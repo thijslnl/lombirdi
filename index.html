@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lombirdi</title>
+<meta name="claude:search" content="A fan site tracking the Lombirdi, a lineal title passed between the five NFL bird teams: Cardinals, Eagles, Falcons, Seahawks and Ravens. The home page shows the current holder in its team colours, a live count of days held, the game it was won in and the next title game. Like a boxing lineal belt or hockey's Stanley Cup challenge era.">
+<meta name="description" content="Who holds the Lombirdi? The lineal championship of the NFL's bird teams: Cardinals, Eagles, Falcons, Seahawks and Ravens.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Saira+Condensed:wght@600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav><div class="wrap"><a class="brand" href="index.html"><span id="logo"></span>Lombirdi</a><a class="l" href="index.html" aria-current="page">Current holder</a><a class="l" href="history.html">History</a><a class="l" href="stats.html">Stats</a></div></nav>
+
+<style>
+.hero{background:var(--team);color:#fff;padding:40px 0 48px;transition:background .4s}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(140px,300px);gap:24px;align-items:center}
+.hero .k{font-weight:600;opacity:.85;font-size:18px}
+.hero h1{font-size:clamp(46px,9vw,104px);margin:6px 0 18px}
+.count{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.count b{font:800 clamp(64px,12vw,140px)/.9 "Saira Condensed",sans-serif;color:var(--team2)}
+.count span{font:700 clamp(22px,3vw,32px)/1 "Saira Condensed",sans-serif}
+.since{margin-top:18px;font-size:18px;max-width:40em}
+.since strong{display:block;font:800 26px/1.1 "Saira Condensed",sans-serif;margin-top:4px}
+.hero svg{width:100%;max-height:360px;filter:drop-shadow(0 12px 22px rgba(0,0,0,.35))}
+.facts{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:22px;font-size:15px;opacity:.9}
+@media(max-width:640px){.hero .wrap{grid-template-columns:1fr}.hero svg{max-height:170px;order:-1}}
+</style>
+<header class="hero" id="hero"><div class="wrap">
+  <div>
+    <div class="k">The Lombirdi is held by the</div>
+    <h1 id="holder">&nbsp;</h1>
+    <div class="count"><b id="days">–</b><span id="dlabel">days and counting</span></div>
+    <div class="since" id="since"></div>
+    <div class="facts" id="facts"></div>
+  </div>
+  <div id="art"></div>
+</div></header>
+
+<style>
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:40px}
+.next{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px}
+.next .big{font:800 30px/1.1 "Saira Condensed",sans-serif;margin:6px 0}
+.chg{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;padding:12px 0;border-bottom:1px solid var(--line)}
+.chg .d{color:var(--mute);font-size:14px;grid-row:span 2;width:7.5em}
+.chg small{color:var(--mute)}
+</style>
+<section><div class="wrap two">
+  <div>
+    <h2>Next title shot</h2>
+    <div class="next" id="next"></div>
+    <h3 style="margin:26px 0 8px;font-size:22px">Other bird games coming up</h3>
+    <div id="upcoming" class="mute"></div>
+  </div>
+  <div>
+    <h2>Latest changes of hands</h2>
+    <div id="recent"></div>
+    <p><a href="history.html">Full lineage since 1920 →</a></p>
+  </div>
+</div></section>
+
+<style>
+.share{display:grid;grid-template-columns:8em minmax(0,1fr) 6.5em;gap:10px 14px;align-items:center}
+.share .n{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:18px;margin:0;padding:0;list-style:none}
+.rules li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+.rules b{display:block;font:800 22px/1.1 "Saira Condensed",sans-serif;margin-bottom:6px}
+</style>
+<section style="background:var(--card);border-block:1px solid var(--line)"><div class="wrap">
+  <h2 id="shareh">Who has held it longest</h2>
+  <div class="share" id="share"></div>
+  <p><a href="stats.html">All stats →</a></p>
+</div></section>
+
+<section><div class="wrap">
+  <h2>How the Lombirdi works</h2>
+  <ul class="rules">
+    <li><b>Five birds</b>Cardinals, Eagles, Falcons, Seahawks and Ravens. Only games between two of them matter.</li>
+    <li><b>Beat the holder, take it</b>Any regular-season or playoff game the holder plays against another bird team is a title game. Win it and the Lombirdi is yours.</li>
+    <li><b>Ties keep it</b>A tie is a successful defence. Preseason games don't count.</li>
+    <li><b>The oldest bird starts</b>The Cardinals, in the NFL since 1920, held it first. Their first challenger: the Eagles, in 1935.</li>
+  </ul>
+</div></section>
+
+<div id="foot"></div>
+<script src="app.js"></script>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  $('logo').innerHTML = trophy; $('art').innerHTML = trophy;
+  loadData().then(d => {
+    const cur = d.reigns[d.reigns.length - 1], t = cur.team, won = d.games[cur.start_game];
+    const root = document.documentElement.style;
+    root.setProperty('--team', T[t].c); root.setProperty('--team2', T[t].a);
+    $('holder').textContent = full(t);
+    $('days').textContent = num(cur.days);
+    $('dlabel').textContent = (cur.days === 1 ? 'day' : 'days') + ' and counting';
+    $('since').innerHTML = won ? `Since ${fmt(cur.start)}, when they beat the ${esc(full(cur.from_team, cur.start))}:<strong>${esc(score(won))}</strong>` : '';
+    $('facts').innerHTML = [`Reign #${cur.n}`, `${plural(cur.defenses, 'defence')} so far`, `${plural(d.reigns.filter(r => r.team === t).length, 'reign')} all-time`].map(x => `<span>${esc(x)}</span>`).join('');
+    document.title = `${T[t].name} hold the Lombirdi · ${cur.days} days`;
+
+    const shot = d.upcoming.find(u => u.title);
+    $('next').innerHTML = shot
+      ? `<span class="tag">Title game</span><div class="big">${esc(T[shot.away].name)} at ${esc(T[shot.home].name)}</div><div class="mute">${fmt(shot.date)}${shot.time ? ' · ' + esc(shot.time) + ' ET' : ''} · ${esc(shot.type)}</div>`
+      : `<div class="big">No challenger scheduled</div><p class="mute" style="margin:0">No bird team is left on the ${esc(T[t].name)}' schedule. Only a playoff meeting with another bird team can take the Lombirdi before next season.</p>`;
+    const others = d.upcoming.filter(u => !u.title);
+    $('upcoming').innerHTML = others.length ? others.map(u => `<div style="padding:6px 0">${fmt(u.date)} · ${chip(u.away, u.date, 1)} at ${chip(u.home, u.date, 1)}</div>`).join('') : 'None scheduled.';
+
+    $('recent').innerHTML = d.reigns.slice(-6).reverse().map(r => {
+      const g = d.games[r.start_game];
+      return `<div class="chg"><span class="d">${fmt(r.start)}</span>${chip(r.team, r.start)}<small>${g ? esc(score(g)) : ''} · held ${plural(r.days, 'day')}${r.current ? ' so far' : ''}</small></div>`;
+    }).join('');
+
+    const s = teamStats(d), total = days(d.inaugural.date);
+    const rows = ORDER.map(k => s[k]).sort((a, b) => b.days - a.days);
+    $('shareh').textContent = `Who has held it longest since ${d.inaugural.date.slice(0, 4)}`;
+    $('share').innerHTML = rows.map(x => `${chip(x.t, null, 1)}<div class="bar" style="--c:${T[x.t].c};--a:${T[x.t].a}"><span style="width:${(x.days / total * 100).toFixed(1)}%"></span></div><span class="n">${(x.days / total * 100).toFixed(1)}%</span>`).join('');
+    $('foot').innerHTML = foot(d);
+  }).catch(e => { $('holder').textContent = 'Could not load data'; console.error(e); });
+}
+</script>
+</body>
+</html>

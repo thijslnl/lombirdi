@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lombirdi stats</title>
+<meta name="claude:search" content="Statistics for the Lombirdi, the lineal title between the five NFL bird teams. A team leaderboard of reigns, days held and title-game records, bar charts of the longest reigns and most defences, the shortest reigns, and a head-to-head matrix of all games between the Cardinals, Eagles, Falcons, Seahawks and Ravens.">
+<meta name="description" content="Records and head-to-head stats for the Lombirdi, the lineal title of the NFL's bird teams.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Saira+Condensed:wght@600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav><div class="wrap"><a class="brand" href="index.html"><span id="logo"></span>Lombirdi</a><a class="l" href="index.html">Current holder</a><a class="l" href="history.html">History</a><a class="l" href="stats.html" aria-current="page">Stats</a></div></nav>
+
+<style>
+.top{background:#0e0e10;color:#fff;padding:36px 0 40px}
+.top h1{font-size:clamp(40px,6vw,64px);margin-bottom:22px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:18px}
+.kpis div{border-left:3px solid #e2bd55;padding-left:14px}
+.kpis b{display:block;font:800 44px/1 "Saira Condensed",sans-serif}
+.kpis span{opacity:.8;font-size:14px}
+</style>
+<header class="top"><div class="wrap">
+  <h1 id="h1">The numbers behind the Lombirdi</h1>
+  <div class="kpis" id="kpis"></div>
+</div></header>
+
+<section><div class="wrap">
+  <h2>Team leaderboard</h2>
+  <div class="scroll"><table class="stack" id="board"><thead><tr><th>Team</th><th class="n">Reigns</th><th class="n">Days held</th><th class="n">Share</th><th class="n">Longest reign</th><th class="n">Defences</th><th class="n">Title record</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<style>
+.recs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:40px}
+.rb{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 4.5em;gap:8px 12px;align-items:center;font-size:15px}
+.rb .n{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.rb small{display:block;color:var(--mute);font-size:13px}
+</style>
+<section style="background:var(--card);border-block:1px solid var(--line)"><div class="wrap recs">
+  <div><h2>Longest reigns</h2><div class="rb" id="longest"></div><p class="mute" style="font-size:14px">Days held. The inaugural Cardinals reign (1920–1938) is left out: nobody could challenge it until 1935.</p></div>
+  <div><h2>Most defences in one reign</h2><div class="rb" id="defs"></div></div>
+</div></section>
+
+<section><div class="wrap recs">
+  <div><h2>Shortest reigns</h2><div class="rb" id="shortest"></div></div>
+  <div>
+    <h2>Head to head, all games</h2>
+    <p class="mute" style="margin-top:-6px">Record of the row team against the column team, regular season and playoffs, title at stake or not.</p>
+    <div class="scroll"><table id="h2h"></table></div>
+  </div>
+</div></section>
+
+<div id="foot"></div>
+<script src="app.js"></script>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  $('logo').innerHTML = trophy;
+  const bars = (list, val, max, sub) => list.map(r => `<div>${chip(r.team, r.start)}<small>${esc(sub(r))}</small></div><div class="bar" style="--c:${T[r.team].c};--a:${T[r.team].a}"><span style="width:${(val(r) / max * 100).toFixed(1)}%"></span></div><span class="n">${num(val(r))}</span>`).join('');
+  const span = r => `${fmt(r.start)} – ${r.end ? fmt(r.end) : 'today'}`;
+  loadData().then(d => {
+    const s = teamStats(d), total = days(d.inaugural.date), titles = d.games.filter(g => g.title);
+    const ch = d.reigns.slice(1);
+    $('kpis').innerHTML = [[num(d.games.length), 'bird games played'], [num(titles.length), 'title games'], [num(ch.length), 'changes of hands'], [num(d.games.filter(g => g.title && g.playoff).length), 'playoff title games'], [Math.round(ch.reduce((a, r) => a + r.days, 0) / ch.length), 'days in an average reign']].map(([b, t]) => `<div><b>${b}</b><span>${t}</span></div>`).join('');
+
+    $('board').tBodies[0].innerHTML = ORDER.map(k => s[k]).sort((a, b) => b.days - a.days).map(x => `<tr><td>${chip(x.t)}</td><td class="n">${x.reigns}</td><td class="n">${num(x.days)}</td><td class="n">${(x.days / total * 100).toFixed(1)}%</td><td class="n">${num(x.longest)}</td><td class="n">${x.defenses}</td><td class="n">${x.w}–${x.l}–${x.tie}</td></tr>`).join('');
+
+    const L = ch.slice().sort((a, b) => b.days - a.days).slice(0, 10);
+    $('longest').innerHTML = bars(L, r => r.days, L[0].days, span);
+    const D = d.reigns.slice().sort((a, b) => b.defenses - a.defenses || b.days - a.days).slice(0, 8);
+    $('defs').innerHTML = bars(D, r => r.defenses, D[0].defenses, span);
+    const S = ch.filter(r => !r.current).sort((a, b) => a.days - b.days).slice(0, 8);
+    $('shortest').innerHTML = bars(S, r => r.days, S[S.length - 1].days, r => `${span(r)} · lost to the ${T[d.games[r.end_game].winner].name}`);
+
+    const rec = (a, b) => {
+      let w = 0, l = 0, t = 0;
+      d.games.forEach(g => { if (!((g.home === a && g.away === b) || (g.home === b && g.away === a))) return; if (!g.winner) t++; else if (g.winner === a) w++; else l++; });
+      return w + l + t ? `${w}–${l}${t ? '–' + t : ''}` : '–';
+    };
+    $('h2h').innerHTML = `<thead><tr><th></th>${ORDER.map(t => `<th class="n">${T[t].name}</th>`).join('')}</tr></thead><tbody>${ORDER.map(a => `<tr><th>${chip(a, null, 1)}</th>${ORDER.map(b => `<td class="n">${a === b ? '' : rec(a, b)}</td>`).join('')}</tr>`).join('')}</tbody>`;
+    $('foot').innerHTML = foot(d);
+  });
+}
+</script>
+</body>
+</html>
