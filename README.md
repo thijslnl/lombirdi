@@ -4,9 +4,10 @@ The website [lombirdi.com](https://lombirdi.com): who holds the Lombirdi, a fan-
 teams.
 
 The Cardinals, Eagles, Falcons, Seahawks and Ravens share one imaginary trophy. Beat the holder and you take it, like a lineal
-boxing title. The site shows the current holder, the next title game and every reign since 1920. The idea comes from
-r/BIRDTEAMS.
-<!-- TODO Thijs: one sentence on why you made it. -->
+boxing title. The site shows the current holder, the next title game and every reign since 1920.
+
+I follow the Philadelphia Eagles, came across the idea on Reddit (r/BIRDTEAMS) and thought it would be fun to turn it into a
+public website.
 
 ## Architecture
 
